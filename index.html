@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>有一個特別的邀請想問你... 💌</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts: Noto Sans TC 與 Fredoka 圓體風格 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- 引入 Canvas Confetti 撒花特效庫 -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* 自訂全域字體與柔和背景 */
+        body {
+            font-family: 'Noto Sans TC', 'Fredoka', sans-serif;
+            background: linear-gradient(135deg, #FFFDF9 0%, #FFE8EC 50%, #FFD6E0 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 漂浮背景愛心動畫 */
+        @keyframes floatUp {
+            0% {
+                transform: translateY(100vh) scale(0.6) rotate(0deg);
+                opacity: 0;
+            }
+            20% {
+                opacity: 0.6;
+            }
+            80% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(-10vh) scale(1.1) rotate(25deg);
+                opacity: 0;
+            }
+        }
+
+        .floating-heart {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatUp linear infinite;
+        }
+
+        /* 可愛角色呼吸與眨眼動畫 */
+        @keyframes bounceGentle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        @keyframes blink {
+            0%, 92%, 100% { transform: scaleY(1); }
+            96% { transform: scaleY(0.1); }
+        }
+
+        @keyframes pulseHeart {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+        }
+
+        .mascot-body {
+            animation: bounceGentle 2.8s ease-in-out infinite;
+        }
+
+        .mascot-eye {
+            transform-origin: center;
+            animation: blink 4s infinite;
+        }
+
+        .mascot-heart {
+            transform-origin: center;
+            animation: pulseHeart 1.2s ease-in-out infinite;
+        }
+
+        /* 選項卡片選中狀態 */
+        .option-btn {
+            transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .option-btn.selected {
+            background-color: #FF758F;
+            color: #FFFFFF;
+            border-color: #FF4D6D;
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 8px 20px -4px rgba(255, 77, 109, 0.4);
+        }
+
+        /* 票券鋸齒邊緣效果 */
+        .ticket-divider {
+            position: relative;
+            border-top: 2px dashed #FFC2D1;
+        }
+        .ticket-divider::before,
+        .ticket-divider::after {
+            content: '';
+            position: absolute;
+            top: -12px;
+            width: 24px;
+            height: 24px;
+            background-color: #FFE4E9;
+            border-radius: 50%;
+        }
+        .ticket-divider::before {
+            left: -36px;
+        }
+        .ticket-divider::after {
+            right: -36px;
+        }
+
+        /* 淡入切換過場 */
+        .fade-in {
+            animation: fadeInScale 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes fadeInScale {
+            from {
+                opacity: 0;
+                transform: scale(0.94) translateY(12px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-4 sm:p-6 relative text-gray-700">
+
+    <!-- 背景飄浮愛心容器 -->
+    <div id="hearts-bg" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+    <!-- 主內容卡片容器 -->
+    <main class="w-full max-w-md bg-white/90 backdrop-blur-md rounded-3xl shadow-[0_20px_50px_rgba(255,117,143,0.22)] border-2 border-pink-100 p-6 sm:p-8 relative z-10 transition-all duration-300">
+
+        <!-- ==================== 第一頁：約會邀請主畫面 ==================== -->
+        <section id="step-1" class="text-center flex flex-col items-center">
+            <!-- 頂部小標籤 -->
+            <span class="inline-block bg-pink-100 text-pink-600 text-xs font-bold px-3.5 py-1.5 rounded-full mb-4 tracking-wider">
+                💌 專屬邀請函
+            </span>
+
+            <!-- 可愛動態 SVG 小熊捧愛心插畫 -->
+            <div class="w-44 h-44 sm:w-48 sm:h-48 my-2 flex items-center justify-center">
+                <svg viewBox="0 0 200 200" class="w-full h-full mascot-body drop-shadow-md">
+                    <!-- 耳朵 -->
+                    <circle cx="55" cy="58" r="24" fill="#F4A261" />
+                    <circle cx="55" cy="58" r="13" fill="#FFD6BA" />
+                    <circle cx="145" cy="58" r="24" fill="#F4A261" />
+                    <circle cx="145" cy="58" r="13" fill="#FFD6BA" />
+                    <!-- 頭部 -->
+                    <ellipse cx="100" cy="105" rx="64" ry="56" fill="#F4A261" />
+                    <!-- 臉頰腮紅 -->
+                    <ellipse cx="62" cy="114" rx="12" ry="7" fill="#FF8FA3" opacity="0.65" />
+                    <ellipse cx="138" cy="114" rx="12" ry="7" fill="#FF8FA3" opacity="0.65" />
+                    <!-- 嘴巴周圍白毛 -->
+                    <ellipse cx="100" cy="118" rx="24" ry="18" fill="#FFFDF9" />
+                    <!-- 眼睛 (會眨眼) -->
+                    <g class="mascot-eye">
+                        <circle cx="74" cy="96" r="6.5" fill="#3D2C2E" />
+                        <circle cx="76" cy="94" r="2" fill="#FFFFFF" />
+                    </g>
+                    <g class="mascot-eye">
+                        <circle cx="126" cy="96" r="6.5" fill="#3D2C2E" />
+                        <circle cx="128" cy="94" r="2" fill="#FFFFFF" />
+                    </g>
+                    <!-- 鼻子與微笑 -->
+                    <ellipse cx="100" cy="111" rx="6" ry="4.5" fill="#3D2C2E" />
+                    <path d="M 92 120 Q 100 128 108 120" stroke="#3D2C2E" stroke-width="3" fill="none" stroke-linecap="round" />
+                    <!-- 雙手捧著大愛心 -->
+                    <g class="mascot-heart">
+                        <path d="M100 175 C100 175 65 152 65 132 C65 120 75 112 85 112 C92 112 97 116 100 121 C103 116 108 112 115 112 C125 112 135 120 135 132 C135 152 100 175 100 175 Z" fill="#FF4D6D" />
+                        <path d="M76 125 Q80 120 86 122" stroke="#FFB3C1" stroke-width="3" fill="none" stroke-linecap="round" />
+                    </g>
+                    <!-- 小手爪 -->
+                    <ellipse cx="68" cy="146" rx="13" ry="10" fill="#E76F51" transform="rotate(-20 68 146)" />
+                    <ellipse cx="132" cy="146" rx="13" ry="10" fill="#E76F51" transform="rotate(20 132 146)" />
+                </svg>
+            </div>
+
+            <!-- 邀請標題 -->
+            <h1 class="text-2xl sm:text-3xl font-bold text-gray-800 mt-2 mb-2 tracking-tight">
+                可以跟我約會嗎？🥺
+            </h1>
+
+            <!-- 俏皮動態提示文字區 -->
+            <p id="tease-text" class="text-sm sm:text-base text-pink-500 font-medium min-h-[24px] mb-6 transition-all">
+                我已經期待好久了喔 ✨
+            </p>
+
+            <!-- 按鈕互動區 -->
+            <div class="w-full flex flex-wrap items-center justify-center gap-4 min-h-[90px] relative">
+                <!-- 好呀！(Yes) 按鈕 -->
+                <button id="yes-btn"
+                    class="bg-gradient-to-r from-[#FF758F] to-[#FF4D6D] hover:from-[#FF5C7A] hover:to-[#FF3355] text-white font-bold py-3.5 px-8 rounded-2xl shadow-[0_10px_25px_rgba(255,77,109,0.4)] transition-all duration-200 active:scale-95 cursor-pointer z-20 text-lg">
+                    好呀！💖
+                </button>
+
+                <!-- 不要 (No) 按鈕 -->
+                <button id="no-btn"
+                    class="bg-gray-100 hover:bg-gray-200 text-gray-500 font-semibold py-3 px-6 rounded-2xl border border-gray-200 transition-all duration-150 cursor-pointer text-base z-10">
+                    不要 😢
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== 第二頁：選擇約會細節 ==================== -->
+        <section id="step-2" class="hidden fade-in">
+            <div class="text-center mb-6">
+                <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-pink-100 text-2xl mb-2">
+                    🎉
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800">耶！太棒了！！</h2>
+                <p class="text-sm text-gray-500 mt-1">快來規劃我們的專屬約會行程吧 💕</p>
+            </div>
+
+            <form id="date-form" class="space-y-5">
+                <!-- 1. 選擇約會日期 -->
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">
+                        📅 1. 想哪一天見面呢？
+                    </label>
+                    <input type="date" id="date-input" required
+                        class="w-full px-4 py-3 rounded-2xl border-2 border-pink-100 focus:border-pink-400 focus:outline-none bg-pink-50/40 text-gray-700 font-medium mb-2.5">
+                    <!-- 快速日期標籤 -->
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" data-quick-date="this-weekend"
+                            class="quick-date-btn text-xs font-semibold bg-pink-50 hover:bg-pink-100 text-pink-600 px-3 py-1.5 rounded-full border border-pink-200 transition">
+                            ✨ 這週末
+                        </button>
+                        <button type="button" data-quick-date="next-friday"
+                            class="quick-date-btn text-xs font-semibold bg-pink-50 hover:bg-pink-100 text-pink-600 px-3 py-1.5 rounded-full border border-pink-200 transition">
+                            🌙 下週五晚上
+                        </button>
+                        <button type="button" data-quick-date="tomorrow"
+                            class="quick-date-btn text-xs font-semibold bg-pink-50 hover:bg-pink-100 text-pink-600 px-3 py-1.5 rounded-full border border-pink-200 transition">
+                            ⚡ 就在明天！
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 2. 選擇約會時間 -->
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">
+                        ⏰ 2. 喜歡什麼時段？
+                    </label>
+                    <div class="grid grid-cols-3 gap-2" id="time-options">
+                        <button type="button" data-value="悠閒下午茶 🍰"
+                            class="option-btn selected py-2.5 px-2 rounded-2xl border-2 border-pink-100 bg-white text-xs sm:text-sm font-semibold text-gray-600">
+                            🍰 下午茶
+                        </button>
+                        <button type="button" data-value="浪漫晚餐 🍽️"
+                            class="option-btn py-2.5 px-2 rounded-2xl border-2 border-pink-100 bg-white text-xs sm:text-sm font-semibold text-gray-600">
+                            🍽️ 晚餐時間
+                        </button>
+                        <button type="button" data-value="微風看夜景 🌃"
+                            class="option-btn py-2.5 px-2 rounded-2xl border-2 border-pink-100 bg-white text-xs sm:text-sm font-semibold text-gray-600">
+                            🌃 看夜景
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. 選擇想去哪裡 -->
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">
+                        📍 3. 最想去哪裡約會？
+                    </label>
+                    <div class="grid grid-cols-2 gap-2.5 mb-2.5" id="place-options">
+                        <button type="button" data-value="質感咖啡廳 ☕"
+                            class="option-btn selected py-3 px-3 rounded-2xl border-2 border-pink-100 bg-white text-sm font-semibold text-gray-600 text-left flex items-center gap-2">
+                            <span>☕</span> <span>質感咖啡廳</span>
+                        </button>
+                        <button type="button" data-value="浪漫夜景/散步 ✨"
+                            class="option-btn py-3 px-3 rounded-2xl border-2 border-pink-100 bg-white text-sm font-semibold text-gray-600 text-left flex items-center gap-2">
+                            <span>✨</span> <span>浪漫夜景/散步</span>
+                        </button>
+                        <button type="button" data-value="人氣美食餐廳 🍝"
+                            class="option-btn py-3 px-3 rounded-2xl border-2 border-pink-100 bg-white text-sm font-semibold text-gray-600 text-left flex items-center gap-2">
+                            <span>🍝</span> <span>美食餐廳</span>
+                        </button>
+                        <button type="button" data-value="一起看電影 🎬"
+                            class="option-btn py-3 px-3 rounded-2xl border-2 border-pink-100 bg-white text-sm font-semibold text-gray-600 text-left flex items-center gap-2">
+                            <span>🎬</span> <span>看電影</span>
+                        </button>
+                    </div>
+                    <!-- 自訂地點輸入框 -->
+                    <input type="text" id="custom-place" placeholder="或者輸入你想去的秘密基地..."
+                        class="w-full px-4 py-2.5 rounded-2xl border-2 border-pink-100 focus:border-pink-400 focus:outline-none bg-pink-50/30 text-sm text-gray-700 placeholder-gray-400">
+                </div>
+
+                <!-- 4. 選擇交通方式 -->
+                <div>
+                    <label class="block text-sm font-bold text-gray-700 mb-2">
+                        🚗 4. 我們怎麼過去呢？
+                    </label>
+                    <div class="space-y-2" id="transport-options">
+                        <button type="button" data-value="你來載我 🚗"
+                            class="option-btn selected w-full py-3 px-4 rounded-2xl border-2 border-pink-100 bg-white text-sm font-semibold text-gray-600 flex items-center justify-between">
+                            <span>🚗 專屬司機接送（你來載我）</span>
+                            <span class="check-dot text-xs">●</span>
+                        </button>
+                        <button type="button" data-value="一起搭車/捷運 🚆"
+                            class="option-btn w-full py-3 px-4 rounded-2xl border-2 border-pink-100 bg-white text-sm font-semibold text-gray-600 flex items-center justify-between">
+                            <span>🚆 一起搭捷運 / 散步過去</span>
+                            <span class="check-dot text-xs">●</span>
+                        </button>
+                        <button type="button" data-value="各自在目的地集合 📍"
+                            class="option-btn w-full py-3 px-4 rounded-2xl border-2 border-pink-100 bg-white text-sm font-semibold text-gray-600 flex items-center justify-between">
+                            <span>📍 各自出發，在目的地見面</span>
+                            <span class="check-dot text-xs">●</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 確認送出按鈕 -->
+                <button type="submit"
+                    class="w-full bg-gradient-to-r from-[#FF758F] to-[#FF4D6D] hover:from-[#FF5C7A] hover:to-[#FF3355] text-white font-bold py-4 rounded-2xl shadow-[0_10px_25px_rgba(255,77,109,0.35)] transition-all active:scale-95 text-base mt-2 cursor-pointer">
+                    生成我們的約會確認券 🎟️
+                </button>
+            </form>
+        </section>
+
+        <!-- ==================== 第三頁：專屬約會確認券 ==================== -->
+        <section id="step-3" class="hidden fade-in">
+            <div class="text-center mb-5">
+                <span class="inline-block bg-rose-100 text-rose-600 text-xs font-bold px-3.5 py-1 rounded-full mb-2">
+                    💖 約會成立！
+                </span>
+                <h2 class="text-2xl font-bold text-gray-800">專屬約會確認券</h2>
+                <p class="text-xs text-gray-500 mt-1">請截圖或複製明細傳給對方，不准反悔喔！</p>
+            </div>
+
+            <!-- 精緻票券卡片 -->
+            <div class="bg-gradient-to-br from-[#FFF8F9] to-[#FFEFF2] border-2 border-pink-200 rounded-3xl p-6 shadow-inner relative overflow-hidden">
+                <!-- 票券頂部標題 -->
+                <div class="flex items-center justify-between pb-4">
+                    <div>
+                        <p class="text-[11px] font-bold uppercase tracking-widest text-pink-400">VIP DATE PASS</p>
+                        <h3 class="text-lg font-bold text-gray-800">浪漫約會通行證 💌</h3>
+                    </div>
+                    <div class="w-11 h-11 rounded-2xl bg-pink-500 text-white flex items-center justify-center text-xl shadow-md">
+                        💑
+                    </div>
+                </div>
+
+                <!-- 虛線分隔線 -->
+                <div class="ticket-divider my-3"></div>
+
+                <!-- 約會明細列表 -->
+                <div class="space-y-3.5 pt-2 text-sm">
+                    <div class="flex justify-between items-center bg-white/80 px-3.5 py-2.5 rounded-xl">
+                        <span class="text-gray-500 font-medium">📅 約會日期</span>
+                        <span id="summary-date" class="font-bold text-gray-800">2026-12-20</span>
+                    </div>
+                    <div class="flex justify-between items-center bg-white/80 px-3.5 py-2.5 rounded-xl">
+                        <span class="text-gray-500 font-medium">⏰ 約會時段</span>
+                        <span id="summary-time" class="font-bold text-gray-800">悠閒下午茶 🍰</span>
+                    </div>
+                    <div class="flex justify-between items-center bg-white/80 px-3.5 py-2.5 rounded-xl">
+                        <span class="text-gray-500 font-medium">📍 約會地點</span>
+                        <span id="summary-place" class="font-bold text-pink-600 text-right max-w-[60%] break-words">質感咖啡廳 ☕</span>
+                    </div>
+                    <div class="flex justify-between items-center bg-white/80 px-3.5 py-2.5 rounded-xl">
+                        <span class="text-gray-500 font-medium">🚗 交通方式</span>
+                        <span id="summary-transport" class="font-bold text-gray-800">你來載我 🚗</span>
+                    </div>
+                </div>
+
+                <!-- 票券底部條碼裝飾 -->
+                <div class="mt-5 pt-4 border-t border-pink-200/70 flex items-center justify-between text-xs text-pink-400">
+                    <span>NO. 5201314</span>
+                    <span class="tracking-widest font-mono">║▌║█║▌│║▌║▌█</span>
+                </div>
+            </div>
+
+            <!-- 操作按鈕區 -->
+            <div class="mt-6 space-y-3">
+                <button id="copy-btn" type="button"
+                    class="w-full bg-gradient-to-r from-[#FF758F] to-[#FF4D6D] hover:from-[#FF5C7A] hover:to-[#FF3355] text-white font-bold py-3.5 px-6 rounded-2xl shadow-[0_10px_25px_rgba(255,77,109,0.35)] transition-all active:scale-95 flex items-center justify-center gap-2 cursor-pointer">
+                    <span>📋 一鍵複製約會明細（傳到 LINE / IG）</span>
+                </button>
+
+                <button id="edit-btn" type="button"
+                    class="w-full bg-pink-50 hover:bg-pink-100 text-pink-600 font-semibold py-2.5 px-4 rounded-2xl transition text-sm cursor-pointer">
+                    ✏️ 重新修改行程
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 自訂 Toast 提示訊息框 (取代 alert) -->
+    <div id="toast"
+        class="fixed bottom-6 left-1/2 -translate-x-1/2 bg-gray-800/95 text-white text-sm font-medium px-5 py-3 rounded-full shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center gap-2 whitespace-nowrap">
+        <span>✅</span>
+        <span id="toast-msg">已複製約會明細！快去貼給對方吧 💖</span>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // ==================== 1. 初始化背景飄浮愛心 ====================
+            const heartsBg = document.getElementById('hearts-bg');
+            const heartEmojis = ['💖', '💕', '🌸', '✨', '💗'];
+            for (let i = 0; i < 16; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart text-lg sm:text-2xl';
+                heart.textContent = heartEmojis[i % heartEmojis.length];
+                heart.style.left = `${Math.random() * 100}vw`;
+                heart.style.animationDuration = `${8 + Math.random() * 8}s`;
+                heart.style.animationDelay = `${Math.random() * 6}s`;
+                heartsBg.appendChild(heart);
+            }
+
+            // ==================== 2. 第一頁：「不要」按鈕逃跑與「好呀」放大邏輯 ====================
+            const step1 = document.getElementById('step-1');
+            const step2 = document.getElementById('step-2');
+            const step3 = document.getElementById('step-3');
+            const yesBtn = document.getElementById('yes-btn');
+            const noBtn = document.getElementById('no-btn');
+            const teaseText = document.getElementById('tease-text');
+
+            let noClickCount = 0;
+            let yesScale = 1;
+
+            const teaseMessages = [
+                "確定嗎？再想一下嘛～ 🥺",
+                "哎呀！手滑按錯了吧？😜",
+                "按鈕壞掉了，只能選「好呀！」💖",
+                "不准按不要！我會很難過的 😢",
+                "你看「好呀！」按鈕變得這麼大了 ✨",
+                "再追下去我就真的要跑走囉～ 🏃‍♂️💨",
+                "放棄掙扎吧，快點答應我嘛！🥰"
+            ];
+
+            // 讓「不要」按鈕在視窗內安全隨機逃跑的函式
+            function moveNoButton(e) {
+                if (e) e.preventDefault();
+                noClickCount++;
+
+                // 更新俏皮提示文字
+                const msgIndex = (noClickCount - 1) % teaseMessages.length;
+                teaseText.textContent = teaseMessages[msgIndex];
+                teaseText.classList.add('scale-105');
+                setTimeout(() => teaseText.classList.remove('scale-105'), 200);
+
+                // 放大「好呀！」按鈕（設定最大上限避免破版）
+                yesScale = Math.min(yesScale + 0.16, 2.1);
+                yesBtn.style.transform = `scale(${yesScale})`;
+
+                // 切換 noBtn 為 fixed 定位，使其在整個螢幕視窗範圍內自由逃跑
+                const btnRect = noBtn.getBoundingClientRect();
+                const padding = 20;
+                const maxX = window.innerWidth - btnRect.width - padding;
+                const maxY = window.innerHeight - btnRect.height - padding;
+
+                const randomX = Math.max(padding, Math.floor(Math.random() * maxX));
+                const randomY = Math.max(padding, Math.floor(Math.random() * maxY));
+
+                noBtn.style.position = 'fixed';
+                noBtn.style.left = `${randomX}px`;
+                noBtn.style.top = `${randomY}px`;
+                noBtn.style.zIndex = '50';
+            }
+
+            // 電腦版滑鼠靠近觸發逃跑
+            noBtn.addEventListener('mouseover', moveNoButton);
+            // 手機版與點擊觸發逃跑
+            noBtn.addEventListener('touchstart', moveNoButton, { passive: false });
+            noBtn.addEventListener('click', moveNoButton);
+
+            // 點擊「好呀！」進入第二頁並觸發撒花
+            yesBtn.addEventListener('click', () => {
+                // 隱藏逃跑中的「不要」按鈕
+                noBtn.style.display = 'none';
+
+                // 觸發浪漫撒花特效
+                launchConfetti();
+
+                // 切換至第二頁
+                step1.classList.add('hidden');
+                step2.classList.remove('hidden');
+            });
+
+            function launchConfetti() {
+                if (typeof confetti === 'function') {
+                    confetti({
+                        particleCount: 90,
+                        spread: 70,
+                        origin: { y: 0.6 },
+                        colors: ['#FF4D6D', '#FF758F', '#FFB3C1', '#FFD166', '#FFF0F3']
+                    });
+                }
+            }
+
+            // ==================== 3. 第二頁：約會細節表單互動邏輯 ====================
+            const dateInput = document.getElementById('date-input');
+            const quickDateBtns = document.querySelectorAll('.quick-date-btn');
+            const customPlaceInput = document.getElementById('custom-place');
+
+            // 預設日期設為明天
+            function formatDate(dateObj) {
+                const yyyy = dateObj.getFullYear();
+                const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+                const dd = String(dateObj.getDate()).padStart(2, '0');
+                return `${yyyy}-${mm}-${dd}`;
+            }
+
+            const today = new Date();
+            const tomorrow = new Date(today);
+            tomorrow.setDate(today.getDate() + 1);
+            dateInput.value = formatDate(tomorrow);
+            dateInput.min = formatDate(today);
+
+            // 快速日期標籤點擊事件
+            quickDateBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const type = btn.dataset.quickDate;
+                    const targetDate = new Date();
+
+                    if (type === 'tomorrow') {
+                        targetDate.setDate(today.getDate() + 1);
+                    } else if (type === 'this-weekend') {
+                        // 計算距離最近的週六
+                        const dayOfWeek = today.getDay(); // 0(日) ~ 6(六)
+                        const daysUntilSat = (6 - dayOfWeek + 7) % 7 || 7;
+                        targetDate.setDate(today.getDate() + daysUntilSat);
+                    } else if (type === 'next-friday') {
+                        // 計算下週五
+                        const dayOfWeek = today.getDay();
+                        const daysUntilFri = ((5 - dayOfWeek + 7) % 7) + 7;
+                        targetDate.setDate(today.getDate() + daysUntilFri);
+                    }
+
+                    dateInput.value = formatDate(targetDate);
+                });
+            });
+
+            // 單選按鈕群組通用切換函式
+            function setupOptionGroup(containerId, onSelectCallback) {
+                const container = document.getElementById(containerId);
+                const buttons = container.querySelectorAll('.option-btn');
+
+                buttons.forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        buttons.forEach(b => b.classList.remove('selected'));
+                        btn.classList.add('selected');
+                        if (onSelectCallback) onSelectCallback(btn.dataset.value);
+                    });
+                });
+            }
+
+            let selectedTime = '悠閒下午茶 🍰';
+            let selectedPlace = '質感咖啡廳 ☕';
+            let selectedTransport = '你來載我 🚗';
+
+            setupOptionGroup('time-options', (val) => { selectedTime = val; });
+            setupOptionGroup('place-options', (val) => {
+                selectedPlace = val;
+                customPlaceInput.value = ''; // 選擇預設按鈕時清空自訂欄
+            });
+            setupOptionGroup('transport-options', (val) => { selectedTransport = val; });
+
+            // 若使用者在自訂地點輸入文字，取消預設地點按鈕的高亮狀態
+            customPlaceInput.addEventListener('input', () => {
+                if (customPlaceInput.value.trim() !== '') {
+                    document.querySelectorAll('#place-options .option-btn').forEach(b => b.classList.remove('selected'));
+                }
+            });
+
+            // ==================== 4. 第三頁：生成確認券與一鍵複製 ====================
+            const dateForm = document.getElementById('date-form');
+            const summaryDate = document.getElementById('summary-date');
+            const summaryTime = document.getElementById('summary-time');
+            const summaryPlace = document.getElementById('summary-place');
+            const summaryTransport = document.getElementById('summary-transport');
+            const copyBtn = document.getElementById('copy-btn');
+            const editBtn = document.getElementById('edit-btn');
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-msg');
+
+            dateForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+
+                const finalDate = dateInput.value || formatDate(tomorrow);
+                const finalPlace = customPlaceInput.value.trim() !== ''
+                    ? `${customPlaceInput.value.trim()} 📍`
+                    : selectedPlace;
+
+                // 格式化日期加上星期幾
+                const dateObj = new Date(finalDate + 'T00:00:00');
+                const weekDays = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+                const formattedDateWithDay = `${finalDate} (${weekDays[dateObj.getDay()]})`;
+
+                summaryDate.textContent = formattedDateWithDay;
+                summaryTime.textContent = selectedTime;
+                summaryPlace.textContent = finalPlace;
+                summaryTransport.textContent = selectedTransport;
+
+                // 切換至第三頁並再次撒花
+                step2.classList.add('hidden');
+                step3.classList.remove('hidden');
+                launchConfetti();
+            });
+
+            // 返回修改行程
+            editBtn.addEventListener('click', () => {
+                step3.classList.add('hidden');
+                step2.classList.remove('hidden');
+            });
+
+            // 顯示自訂 Toast 提示
+            function showToast(message) {
+                toastMsg.textContent = message;
+                toast.classList.remove('opacity-0', 'translate-y-2');
+                toast.classList.add('opacity-100', 'translate-y-0');
+                setTimeout(() => {
+                    toast.classList.remove('opacity-100', 'translate-y-0');
+                    toast.classList.add('opacity-0', 'translate-y-2');
+                }, 2800);
+            }
+
+            // 一鍵複製約會明細 (相容 iFrame 與手機瀏覽器)
+            copyBtn.addEventListener('click', () => {
+                const shareText = [
+                    `💌 我答應你的約會邀請啦！這是我們的專屬約會券：`,
+                    `📅 日期：${summaryDate.textContent}`,
+                    `⏰ 時段：${summaryTime.textContent}`,
+                    `📍 地點：${summaryPlace.textContent}`,
+                    `🚗 交通：${summaryTransport.textContent}`,
+                    `✨ 期待見面喔！不准遲到～`
+                ].join('\n');
+
+                const tempTextarea = document.createElement('textarea');
+                tempTextarea.value = shareText;
+                tempTextarea.style.position = 'fixed';
+                tempTextarea.style.left = '-9999px';
+                document.body.appendChild(tempTextarea);
+                tempTextarea.select();
+
+                try {
+                    document.execCommand('copy');
+                    showToast('已複製約會明細！快去 LINE / IG 貼上吧 💖');
+                } catch (err) {
+                    showToast('複製失敗，請直接截圖傳送給對方喔 📸');
+                } finally {
+                    document.body.removeChild(tempTextarea);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
